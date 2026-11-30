@@ -56,4 +56,38 @@ llamar PATCH "$CRUD_URL/rutas/ruta-0007/cupos" '{"delta": -1}'
 verificar "responde 409" 409 "$ESTADO"
 verificar "código de error sin_cupos" sin_cupos "$(jq -r '.codigo' <<<"$CUERPO")"
 
+paso "R-HU6: panel del conductor con ocupación, puntaje e insignia"
+llamar GET "$MID_URL/conductores/usr-01/panel"
+verificar "responde 200" 200 "$ESTADO"
+verificar "trae el puntaje" true "$(jq '.puntaje | type == "number"' <<<"$CUERPO")"
+verificar "trae la insignia" true "$(jq '.insignia | type == "string"' <<<"$CUERPO")"
+verificar "lista sus rutas" true "$(jq '.rutas | length > 0' <<<"$CUERPO")"
+verificar "cada ruta trae su ocupación" true "$(jq '[.rutas[] | has("ocupados")] | all' <<<"$CUERPO")"
+
+paso "Panel de un perfil que no existe: 404"
+llamar GET "$MID_URL/conductores/usr-99/panel"
+verificar "responde 404" 404 "$ESTADO"
+
+paso "Reputación caída: la búsqueda responde 503, no un ranking incompleto"
+if [ -n "${SIN_DOCKER:-}" ]; then
+  echo "  se omite (SIN_DOCKER definido): no se puede detener el stub"
+else
+  RAIZ="$(cd .. && pwd)"
+  compose() { docker compose -f "$RAIZ/compose.yaml" "$@"; }
+  # Pase lo que pase, el stub vuelve a quedar encendido para no dejar el entorno roto.
+  trap 'compose start reputacion-stub >/dev/null 2>&1 || true' EXIT
+  compose stop reputacion-stub >/dev/null
+  llamar GET "$BUSQUEDA"
+  verificar "responde 503" 503 "$ESTADO"
+  verificar "código dependencia_no_disponible" dependencia_no_disponible "$(jq -r '.codigo' <<<"$CUERPO")"
+  compose start reputacion-stub >/dev/null
+  # El stub tarda un instante en volver: se espera a que la búsqueda recupere el 200.
+  for _ in $(seq 1 15); do
+    llamar GET "$BUSQUEDA"
+    [ "$ESTADO" = "200" ] && break
+    sleep 1
+  done
+  verificar "al volver reputación la búsqueda responde 200" 200 "$ESTADO"
+fi
+
 terminar
