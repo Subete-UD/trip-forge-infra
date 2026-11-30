@@ -45,8 +45,28 @@ Son scripts de `bash` y `curl` a propósito, para leerlos en un minuto.
 | `/health` y rechazo sin cabecera del gateway | cada repo |
 | Pruebas de las reglas del MID | trip-forge-mid |
 | Pipeline por pull request | `.github/workflows` de cada repo |
-| README con aportes de cada integrante | tabla de aportes (pendiente, issue del README) |
+| README con aportes de cada integrante | [Aportes por integrante](#aportes-por-integrante) |
 
 ## Equipo y método
 
 Trabajamos con Scrumban en el [tablero](https://github.com/orgs/Subete-UD/projects/2): máximo dos tareas en curso por persona, revisión cruzada y un PR por tarea que cita su issue con `Closes #N`.
+
+## Aportes por integrante
+
+El grupo empezó con un solo repositorio, [`trip-forge`](https://github.com/Subete-UD/trip-forge), y luego se separó en tres (crud, mid e infra), que arrancaron con un solo commit: el README. El código se portó desde `trip-forge` en el commit `2cbae04`, que queda **congelado como referencia y no se borra**: ahí vive el historial anterior de Jhojan y Yader.
+
+| Integrante | Rol | En el repo anterior (`trip-forge` hasta `2cbae04`) | En los repos nuevos |
+| --- | --- | --- | --- |
+| Jhojan Aragón (`Jhojan98`) | Dueño de `trip-forge-crud` | 22 commits, del 19 al 29 de noviembre: módulo Go y CI inicial, contratos OpenAPI y visor, CRUD con ajuste atómico de cupos, listado, edición, cierre y semilla, identidad del gateway, y también la búsqueda, el panel y el cliente de openrouteservice del MID | Tareas J-01 a J-10 (portar el CRUD a la estructura hexagonal) |
+| Yader Quiroga (`YeyoDev99`) | Dueño de `trip-forge-mid` | 1 commit: los servicios Go con `docker compose` (PR #3). El PR #1 de tokens de servicio sigue abierto, sin fusionar | Tareas Y-01 a Y-12 (portar el MID) |
+| Kevin Tovar (`kevintovar01`) | Dueño de `trip-forge-infra` y de la gobernanza | Ningún commit en el código de `2cbae04`. Abrió los PRs de CI y de guías (#24, #26, #28, #30) | Tareas K-01 a K-11. Hechas hasta ahora: workflows de gobernanza, plantilla de CI, diagramas, compose, stub de reputación y pruebas e2e. Pendientes: despliegue, acuerdos del clúster y revisión de PRs |
+
+Los números salen del historial, no de esta tabla. Para contarlos en cualquier momento:
+
+```bash
+git -C ../trip-forge-crud shortlog -sn main
+git -C ../trip-forge-mid shortlog -sn main
+git -C . shortlog -sn main
+```
+
+El detalle de qué hizo cada quien está en los PRs cerrados de cada repo y en el [tablero](https://github.com/orgs/Subete-UD/projects/2).
