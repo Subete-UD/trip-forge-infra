@@ -1,0 +1,80 @@
+# Todo PR hacia main debe enlazar una tarea (issue) del equipo.
+# Una tarea válida es una issue que:
+#   - sigue abierta,
+#   - tiene la etiqueta `tarea`,
+#   - tiene al menos un responsable.
+# El PR la enlaza con `Closes #N`, `Fixes #N`, `Resolves #N` o `Refs #N` en la descripción.
+# Las tareas de gobernanza viven en trip-forge-infra pero tocan los tres repos, así que también
+# se acepta la forma con repositorio: `Closes Subete-UD/trip-forge-infra#N`.
+# Este job (`tarea`) se marca como check requerido en la protección de main.
+name: Validar tarea
+
+on:
+  pull_request:
+    branches: [main]
+    # `edited` vuelve a validar cuando alguien corrige la descripción del PR.
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  tarea:
+    runs-on: ubuntu-latest
+    steps:
+      - name: El PR enlaza una tarea válida
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const texto = pr.body || '';
+            // Grupo 1: repositorio opcional (`dueño/repo`). Grupo 2: número de la issue.
+            const patron = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s*:?\s+(?:([\w.-]+\/[\w.-]+))?#(\d+)\b/gi;
+            const enlaces = new Map();
+            for (const m of texto.matchAll(patron)) {
+              const repo = m[1] || `${context.repo.owner}/${context.repo.repo}`;
+              enlaces.set(`${repo}#${m[2]}`, { repo, numero: Number(m[2]) });
+            }
+
+            const ayuda = 'Agrega `Closes #N` a la descripción del PR con la issue de la tarea.';
+            if (enlaces.size === 0) {
+              core.setFailed(`El PR no enlaza ninguna tarea. ${ayuda}`);
+              return;
+            }
+
+            const validas = [];
+            const motivos = [];
+            for (const { repo, numero } of enlaces.values()) {
+              const [owner, nombre] = repo.split('/');
+              const etiqueta = `${repo}#${numero}`;
+              let issue;
+              try {
+                ({ data: issue } = await github.rest.issues.get({
+                  owner, repo: nombre, issue_number: numero }));
+              } catch (e) {
+                motivos.push(`${etiqueta}: no existe o no se puede leer`);
+                continue;
+              }
+              const problemas = [];
+              if (issue.pull_request) problemas.push('es un pull request, no una issue');
+              if (issue.state !== 'open') problemas.push('está cerrada');
+              if (!issue.labels.some(l => l.name === 'tarea')) problemas.push('no tiene la etiqueta `tarea`');
+              if (issue.assignees.length === 0) problemas.push('no tiene responsable');
+              if (problemas.length) {
+                motivos.push(`${etiqueta}: ${problemas.join(', ')}`);
+                continue;
+              }
+              validas.push({ etiqueta, issue });
+              if (!issue.assignees.some(a => a.login === pr.user.login)) {
+                core.warning(`${etiqueta} está asignada a ${issue.assignees.map(a => a.login).join(', ')}, no a ${pr.user.login}.`);
+              }
+            }
+
+            if (validas.length === 0) {
+              core.setFailed(`Ninguna tarea enlazada es válida:\n- ${motivos.join('\n- ')}`);
+              return;
+            }
+            for (const m of motivos) core.warning(m);
+            core.info(`Tarea(s) válida(s): ${validas.map(v => v.etiqueta + ' ' + v.issue.title).join('; ')}`);
