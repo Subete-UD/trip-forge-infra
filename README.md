@@ -90,7 +90,9 @@ La configuración está en [`.env.example`](.env.example) (`ORS_URL`, `ORS_PROFI
 
 ## Plataforma de despliegue
 
-Todavía no hay clúster ni plataforma elegida, así que hoy el sistema corre **en local con Docker Compose** (ver [Levantar todo](#levantar-todo)). Lo que ya existe del camino a producción: cada repo publica su imagen en GitHub Container Registry cuando se fusiona un PR (plantilla en [`docs/plantilla-ci`](docs/plantilla-ci/README.md)). Falta el despliegue automático con prueba de humo a `/health` y la base MongoDB administrada: se agregan cuando el clúster elija plataforma (tarea K-07). La plataforma que se elija debe ofrecer Mongo o una API compatible que soporte el índice `2dsphere` sobre un `LineString` y la actualización condicional de cupos, y guardar `GATEWAY_SECRET` y las claves como secretos de la plataforma, no en el repositorio.
+Todavía no hay clúster ni plataforma elegida, así que hoy el sistema corre **en local con Docker Compose** (ver [Levantar todo](#levantar-todo)); `scripts/desplegar-local.sh` lo levanta y comprueba `/health` de cada servicio. Lo que ya existe del camino a producción: cada repo publica su imagen en GitHub Container Registry cuando se fusiona un PR (plantilla en [`docs/plantilla-ci`](docs/plantilla-ci/README.md)). Falta el despliegue automático con prueba de humo a `/health` y la base MongoDB administrada: se agregan cuando el clúster elija plataforma (tarea K-07). La plataforma que se elija debe ofrecer Mongo o una API compatible que soporte el índice `2dsphere` sobre un `LineString` y la actualización condicional de cupos, y guardar `GATEWAY_SECRET` y las claves como secretos de la plataforma, no en el repositorio.
+
+Las imágenes de GHCR son **privadas** por defecto: para descargarlas hace falta `docker login ghcr.io` con un token con permiso `read:packages`, o que alguien con permisos en la organización cambie el paquete a público.
 
 ## Dependencias
 
