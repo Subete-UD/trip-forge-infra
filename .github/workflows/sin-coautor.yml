@@ -1,0 +1,43 @@
+# Ningún commit de un PR puede traer el trailer `Co-Authored-By`.
+# Un coautor en un commit aparece como contribuidor del repositorio (pasa con una herramienta
+# de IA) y el profesor revisa el historial de cada integrante. Para quitarlo después hay que
+# reescribir la historia, así que se rechaza antes de fusionar.
+name: Sin coautor
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  sin-coautor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ningún commit del PR tiene Co-Authored-By
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100,
+            });
+            // Trailer de git: una línea que empieza por "Co-authored-by:" sin importar mayúsculas.
+            const trailer = /^co-authored-by:/im;
+            const culpables = commits.filter(c => trailer.test(c.commit.message));
+
+            if (culpables.length === 0) {
+              core.info(`${commits.length} commit(s) revisados, ninguno con Co-Authored-By.`);
+              return;
+            }
+            const lista = culpables
+              .map(c => `- ${c.sha.slice(0, 7)} ${c.commit.message.split('\n')[0]}`)
+              .join('\n');
+            core.setFailed(
+              `Estos commits traen Co-Authored-By:\n${lista}\n` +
+              'Quita la línea del mensaje (git commit --amend o rebase -i) y vuelve a empujar.');
