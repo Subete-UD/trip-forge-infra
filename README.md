@@ -70,3 +70,20 @@ git -C . shortlog -sn main
 ```
 
 El detalle de qué hizo cada quien está en los PRs cerrados de cada repo y en el [tablero](https://github.com/orgs/Subete-UD/projects/2).
+
+## API de tercero: openrouteservice
+
+El MID genera el trazado vial de una ruta con [openrouteservice](https://openrouteservice.org/) cuando el conductor publica con `generarTrazado: true` y sin dibujar el trazado. Usa `POST /v2/directions/driving-car/geojson`.
+
+| Aspecto | Detalle |
+| --- | --- |
+| Por qué se eligió | El enunciado sugiere rutas y mapas para esta categoría. Directions devuelve un `LineString` GeoJSON con coordenadas `[longitud, latitud]`, el mismo formato del campo `trazado` que MongoDB indexa con `2dsphere`, así que se guarda sin convertir. Los datos son abiertos (OpenStreetMap) y tiene plan gratuito |
+| Límites | Plan gratuito estándar: Directions con 2.000 solicitudes por día y 40 por minuto, según su [página de planes](https://openrouteservice.org/plans/) (consultada el 2026-11-30). Existe un plan colaborativo con más cuota para organizaciones académicas, humanitarias o sin ánimo de lucro, previa solicitud; no se usa. Si se excede, el API responde con error y, si se insiste, bloquea la clave por un tiempo |
+| Costo | Gratuito en el plan estándar |
+| Autenticación | Clave de API (`ORS_API_KEY`) en la cabecera `Authorization`. Solo la usa el MID; nunca se devuelve en respuestas ni se registra, y no está en el repositorio |
+| Atribución | Sus [términos](https://openrouteservice.org/terms-of-service/) piden mostrar «© openrouteservice.org by HeiGIT \| Map data © OpenStreetMap contributors» y licencian los resultados con CC BY 4.0. Este sistema no dibuja mapas, así que la atribución se declara aquí. Pendiente: incluirla también en la descripción del contrato OpenAPI del MID |
+| Si falla | Plazo total `ORS_TIMEOUT_MS` (4000 ms) y un único reintento ante error de red, 429 o 5xx transitorio. Los trazados válidos se guardan en caché en memoria del MID por coordenadas y perfil durante `ORS_CACHE_TTL_S` (3600 s). Sin entrada en caché, la publicación automática responde 503 y el cliente puede enviar el trazado manualmente; un trayecto inexistente responde 422 |
+| Sin clave | Búsqueda y panel funcionan igual; solo la generación automática de trazados responde 503 |
+| Pruebas | Usan un servidor HTTP simulado: no gastan cuota ni necesitan clave |
+
+La configuración está en [`.env.example`](.env.example) (`ORS_URL`, `ORS_PROFILE`, `ORS_TIMEOUT_MS`, `ORS_CACHE_TTL_S`, `ORS_API_KEY`).
