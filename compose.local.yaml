@@ -1,0 +1,14 @@
+# Override para desarrollar sin esperar a GHCR: construye el CRUD y el MID desde las carpetas
+# hermanas (scripts/clonar.sh las deja junto a este repo).
+#   docker compose -f compose.yaml -f compose.local.yaml up -d --build
+# Cada repo trae su propio Dockerfile (plantilla en docs/plantilla-ci/).
+services:
+  rutas-crud:
+    image: trip-forge-crud:local
+    build:
+      context: ../trip-forge-crud
+
+  rutas-mid:
+    image: trip-forge-mid:local
+    build:
+      context: ../trip-forge-mid
