@@ -1,0 +1,10 @@
+.git
+.github
+.idea
+.run
+.env
+.env.*
+docs
+test
+*.md
+compose*.yaml
