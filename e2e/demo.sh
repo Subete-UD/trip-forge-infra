@@ -29,4 +29,31 @@ verificar "no aparece la ruta en sentido contrario (ruta-0005)" 0 \
 verificar "no aparece la ruta que arranca lejos (ruta-0006)" 0 \
   "$(jq '[.items[] | select(.ruta.id == "ruta-0006")] | length' <<<"$CUERPO")"
 
+paso "R-HU2: un cupo baja en uno y vuelve al cancelar"
+RUTA="ruta-0001"
+llamar GET "$CRUD_URL/rutas/$RUTA"
+verificar "la ruta existe" 200 "$ESTADO"
+ANTES=$(jq '.cuposDisponibles' <<<"$CUERPO")
+
+# Reservas descuenta un cupo con delta -1; aquí se simula con el PATCH directo.
+llamar PATCH "$CRUD_URL/rutas/$RUTA/cupos" '{"delta": -1}'
+verificar "descontar un cupo responde 200" 200 "$ESTADO"
+verificar "los cupos bajan en uno" "$((ANTES - 1))" "$(jq '.cuposDisponibles' <<<"$CUERPO")"
+
+# Cancelar devuelve el cupo con delta +1 y deja la semilla como estaba.
+llamar PATCH "$CRUD_URL/rutas/$RUTA/cupos" '{"delta": 1}'
+verificar "devolver el cupo responde 200" 200 "$ESTADO"
+verificar "los cupos vuelven al valor inicial" "$ANTES" "$(jq '.cuposDisponibles' <<<"$CUERPO")"
+
+paso "Ruta inexistente: 404"
+llamar PATCH "$CRUD_URL/rutas/ruta-9999/cupos" '{"delta": -1}'
+verificar "responde 404" 404 "$ESTADO"
+verificar "código de error no_encontrada" no_encontrada "$(jq -r '.codigo' <<<"$CUERPO")"
+
+paso "Ruta llena: 409 sin_cupos"
+# ruta-0007 es la ruta llena de la semilla (0 cupos disponibles).
+llamar PATCH "$CRUD_URL/rutas/ruta-0007/cupos" '{"delta": -1}'
+verificar "responde 409" 409 "$ESTADO"
+verificar "código de error sin_cupos" sin_cupos "$(jq -r '.codigo' <<<"$CUERPO")"
+
 terminar
