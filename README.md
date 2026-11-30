@@ -87,3 +87,23 @@ El MID genera el trazado vial de una ruta con [openrouteservice](https://openrou
 | Pruebas | Usan un servidor HTTP simulado: no gastan cuota ni necesitan clave |
 
 La configuración está en [`.env.example`](.env.example) (`ORS_URL`, `ORS_PROFILE`, `ORS_TIMEOUT_MS`, `ORS_CACHE_TTL_S`, `ORS_API_KEY`).
+
+## Plataforma de despliegue
+
+Todavía no hay clúster ni plataforma elegida, así que hoy el sistema corre **en local con Docker Compose** (ver [Levantar todo](#levantar-todo)). Lo que ya existe del camino a producción: cada repo publica su imagen en GitHub Container Registry cuando se fusiona un PR (plantilla en [`docs/plantilla-ci`](docs/plantilla-ci/README.md)). Falta el despliegue automático con prueba de humo a `/health` y la base MongoDB administrada: se agregan cuando el clúster elija plataforma (tarea K-07). La plataforma que se elija debe ofrecer Mongo o una API compatible que soporte el índice `2dsphere` sobre un `LineString` y la actualización condicional de cupos, y guardar `GATEWAY_SECRET` y las claves como secretos de la plataforma, no en el repositorio.
+
+## Dependencias
+
+| Dependencia | Para qué |
+| --- | --- |
+| Go 1.27 | Lenguaje de los dos servicios |
+| [chi](https://github.com/go-chi/chi) v5 | Enrutador HTTP |
+| [mongo-driver](https://github.com/mongodb/mongo-go-driver) v2 | Cliente de MongoDB en el CRUD |
+| MongoDB 8.0 | Base no relacional con índice geoespacial `2dsphere` sobre el trazado |
+| openrouteservice | API de tercero que genera el trazado vial (ver su ficha arriba) |
+| Docker y Docker Compose | Levantar el entorno completo en local |
+| nginx | Doble de Pasajeros y reputación (`reputacion-stub`) |
+| GitHub Actions | Pipeline por pull request: pruebas, contrato, imagen y publicación |
+| GitHub Container Registry | Imágenes publicadas de crud y mid |
+| swagger-cli | Validación de los contratos OpenAPI en el pipeline |
+| bash, curl y jq | Scripts de `e2e/` y `scripts/` |
