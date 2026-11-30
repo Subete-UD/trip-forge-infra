@@ -12,6 +12,7 @@ Repositorio de entrada del grupo A (Súbete, Rutas y conductores). Levanta todos
 
 ## Arquitectura del entorno
 
+![Entorno local del grupo A levantado con compose](docs/arquitectura.svg)
 
 Cada servicio es hexagonal por dentro (`domain`, `app`, `adapters`); el diagrama de cada uno está en su README. Aquí solo se ve cómo se conectan.
 
