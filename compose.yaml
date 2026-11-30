@@ -20,6 +20,8 @@ services:
 
   rutas-crud:
     image: ${CRUD_IMAGE:-ghcr.io/subete-ud/trip-forge-crud:main}
+    # Sin esto Docker reutiliza la copia local de :main y no baja la versión nueva.
+    pull_policy: always
     environment:
       HTTP_ADDR: :8081
       MONGODB_URI: mongodb://mongo:27017
@@ -37,6 +39,8 @@ services:
 
   rutas-mid:
     image: ${MID_IMAGE:-ghcr.io/subete-ud/trip-forge-mid:main}
+    # Sin esto Docker reutiliza la copia local de :main y no baja la versión nueva.
+    pull_policy: always
     environment:
       HTTP_ADDR: :8082
       RUTAS_CRUD_URL: http://rutas-crud:8081

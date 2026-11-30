@@ -5,10 +5,12 @@
 services:
   rutas-crud:
     image: trip-forge-crud:local
+    pull_policy: build
     build:
       context: ../trip-forge-crud
 
   rutas-mid:
     image: trip-forge-mid:local
+    pull_policy: build
     build:
       context: ../trip-forge-mid
