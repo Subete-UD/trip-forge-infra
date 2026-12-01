@@ -45,9 +45,6 @@ for (const endpoint of config.endpoints) {
   if (ruta.startsWith("/interno/")) continue;
 
   backend.method = endpoint.method;
-  if (servicio.startsWith("rutas-")) {
-    backend.extra_config["modifier/martian"]["header.Modifier"].name = "X-Cluster-Secret";
-  }
 
   const parametros = [...(contrato.paths[ruta].parameters || []), ...(operacion.parameters || [])]
     .map((parametro) => parametro.$ref
