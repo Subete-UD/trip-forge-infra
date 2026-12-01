@@ -2,7 +2,7 @@ name: trip-forge
 
 # Levanta todo el grupo A en local: MongoDB, el CRUD, el MID y un doble de reputación.
 #   docker compose up -d                                      # imágenes publicadas en GHCR
-#   docker compose -f compose.yaml -f compose.local.yaml up -d --build   # o construidas desde ../trip-forge-*
+#   Para el clúster completo con builds locales, ver compose.local.yaml.
 #   docker compose --profile herramientas run --rm seed       # carga las 15 rutas semilla
 # Las credenciales y URLs externas se interpolan desde .env o del entorno; nunca se escriben aquí.
 services:

@@ -1,0 +1,21 @@
+name: subete-rutas-mid
+
+services:
+  rutas-mid:
+    restart: unless-stopped
+    image: ${RUTAS_MID_IMAGE:?Configura RUTAS_MID_IMAGE}
+    environment:
+      HTTP_ADDR: ":8082"
+      GATEWAY_SECRET: ${CLUSTER_SECRET:?Configura CLUSTER_SECRET}
+      GATEWAY_URL: ${GATEWAY_URL:?Configura GATEWAY_URL}
+      RUTAS_CRUD_URL: ${RUTAS_CONSULTA_URL:-${GATEWAY_URL}/rutas-crud.openapi}
+      REPUTACION_URL: ${RUTAS_REPUTACION_URL:-${GATEWAY_URL}/puntaje-y-calificaciones}
+      RUTAS_CLIENT_ID: ${RUTAS_CLIENT_ID:-rutas-mid}
+      RUTAS_CLIENT_SECRET: ${RUTAS_SECRET:?Configura RUTAS_SECRET}
+      REPUTACION_CLIENT_ID: ${RUTAS_CLIENT_ID:-rutas-mid}
+      REPUTACION_CLIENT_SECRET: ${RUTAS_SECRET:?Configura RUTAS_SECRET}
+      ORS_URL: ${ORS_URL:-https://api.openrouteservice.org}
+      ORS_API_KEY: ${ORS_API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${RUTAS_MID_PORT:-8082}:8082"

@@ -1,0 +1,22 @@
+name: subete-reservas-mid
+
+services:
+  reservas-mid:
+    restart: unless-stopped
+    image: ${RESERVAS_MID_IMAGE:?Configura RESERVAS_MID_IMAGE}
+    init: true
+    environment:
+      MID_PORT: "3002"
+      GATEWAY_URL: ${GATEWAY_URL:?Configura GATEWAY_URL}
+      GATEWAY_CLIENT_ID: ${RESERVAS_CLIENT_ID:-reservas-mid}
+      GATEWAY_CLIENT_SECRET: ${RESERVAS_SECRET:?Configura RESERVAS_SECRET}
+      GATEWAY_INTERNAL_SECRET: ${CLUSTER_SECRET:?Configura CLUSTER_SECRET}
+      OPEN_METEO_BASE_URL: ${OPEN_METEO_BASE_URL:-https://api.open-meteo.com}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${RESERVAS_MID_PORT:-3004}:3002"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s

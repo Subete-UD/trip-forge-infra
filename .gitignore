@@ -1,0 +1,4 @@
+.env
+.env.cluster
+.env.deploy*
+!.env.deploy.example

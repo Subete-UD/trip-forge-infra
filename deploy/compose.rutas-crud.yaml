@@ -1,0 +1,16 @@
+name: subete-rutas-crud
+
+services:
+  rutas-crud:
+    restart: unless-stopped
+    image: ${RUTAS_CRUD_IMAGE:?Configura RUTAS_CRUD_IMAGE}
+    environment:
+      HTTP_ADDR: ":8081"
+      MONGODB_URI: ${RUTAS_MONGODB_URI:?Configura RUTAS_MONGODB_URI}
+      MONGODB_DB: ${RUTAS_MONGODB_DB:-trip_forge}
+      MID_URL: ${RUTAS_MID_URL:?Configura RUTAS_MID_URL}
+      MID_TIMEOUT_MS: ${MID_TIMEOUT_MS:-5000}
+      GATEWAY_SECRET: ${CLUSTER_SECRET:?Configura CLUSTER_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${RUTAS_CRUD_PORT:-8081}:8081"

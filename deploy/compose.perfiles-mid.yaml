@@ -1,0 +1,24 @@
+name: subete-perfiles-mid
+
+services:
+  perfiles-mid:
+    restart: unless-stopped
+    image: ${PERFILES_MID_IMAGE:?Configura PERFILES_MID_IMAGE}
+    init: true
+    environment:
+      MID_API_PORT: "3002"
+      GATEWAY_SECRET: ${CLUSTER_SECRET:?Configura CLUSTER_SECRET}
+      GATEWAY_URL: ${GATEWAY_URL:?Configura GATEWAY_URL}
+      GATEWAY_CLIENT_ID: ${PERFILES_CLIENT_ID:-perfiles-mid}
+      GATEWAY_CLIENT_SECRET: ${PERFILES_SECRET:?Configura PERFILES_SECRET}
+      CRUD_URL: ${PERFILES_CONSULTA_URL:-${GATEWAY_URL}/perfiles-y-calificaciones}
+      RESERVAS_URL: ${PERFILES_RESERVAS_URL:-${GATEWAY_URL}/reservas-crud}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PERFILES_MID_PORT:-3002}:3002"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s

@@ -1,31 +1,110 @@
-# trip-forge-infra
+# subete-infra
 
-Repositorio de entrada del grupo A (Súbete, Rutas y conductores). Levanta todos los servicios en local y prueba la demostración de punta a punta. El código vive en dos repositorios:
+Infraestructura local de Súbete. El clúster integra Rutas y conductores (A), Pasajeros y reputación (B) y Reservas (C) con el gateway KrakenD y el emisor JWT. El Compose base también permite ejecutar el grupo A por separado.
 
 | Repo | Qué es | Mantiene |
 | --- | --- | --- |
 | [trip-forge-crud](https://github.com/Subete-UD/trip-forge-crud) | CRUD de rutas sobre MongoDB | Jhojan Aragón |
 | [trip-forge-mid](https://github.com/Subete-UD/trip-forge-mid) | MID de búsqueda y panel | Yader Quiroga |
-| trip-forge-infra (este) | Compose, pruebas e2e, documentación | Kevin Tovar |
+| `Subete-ServicePyC-TSNode` | APIs de perfiles, calificaciones y puntaje | Grupo B |
+| `reservas-subete` | APIs de reservas y clima | Grupo C |
+| `Cluster-Subete-viajes-compartidos` | Gateway, emisor de tokens y contratos del clúster | Clúster Súbete |
+| `subete-infra` (este) | Compose, pruebas e2e y documentación | Kevin Tovar |
 
 > **Estado:** en construcción. El avance está en el [tablero](https://github.com/orgs/Subete-UD/projects/2).
 
-## Arquitectura del entorno
+## Arquitectura del grupo A
 
 ![Entorno local del grupo A levantado con compose](docs/arquitectura.svg)
 
-Cada servicio es hexagonal por dentro (`domain`, `app`, `adapters`); el diagrama de cada uno está en su README. Aquí solo se ve cómo se conectan.
+Los servicios del grupo A siguen una arquitectura hexagonal (`domain`, `app`, `adapters`). El diagrama de cada uno está en su README.
 
-## Levantar todo
+## Levantar todo el clúster
+
+Deja los repositorios hermanos de `subete-infra` con estos nombres: `trip-forge-crud`, `trip-forge-mid`, `Subete-ServicePyC-TSNode`, `reservas-subete` y `Cluster-Subete-viajes-compartidos`. Ejecuta los comandos desde `subete-infra` con Docker Desktop en modo Linux y Docker Compose 2.24.4 o posterior.
+
+Para preparar `.env.cluster` desde PowerShell 7, este comando genera los valores faltantes y conserva las credenciales existentes:
+
+```powershell
+foreach ($linea in Get-Content .env.cluster.example) {
+    if ($linea -notmatch '^([A-Z_]+)=$') { continue }
+    $variable = $Matches[1]
+    if (-not (Test-Path .env.cluster) -or
+        -not (Select-String -LiteralPath .env.cluster -Pattern "^$variable=.+" -Quiet)) {
+        $bytes = [System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
+        Add-Content -LiteralPath .env.cluster -Value "$variable=$([Convert]::ToHexString($bytes).ToLowerInvariant())"
+    }
+}
+```
+
+```bash
+docker compose --env-file .env.cluster -f compose.yaml -f compose.local.yaml up -d --build --wait
+docker compose --env-file .env.cluster -f compose.yaml -f compose.local.yaml ps
+```
+
+El gateway escucha en `http://127.0.0.1:8080`. Compose construye las seis APIs y el emisor desde los repositorios locales. El servicio `gateway-config` genera la configuración y la clave de validación a partir del generador y los contratos del clúster, y termina con código 0. Los CRUD aplican sus migraciones antes de servir peticiones. MongoDB y los dos PostgreSQL guardan sus datos en volúmenes del proyecto `subete`.
+
+| Servicios | Salud por el gateway |
+| --- | --- |
+| Rutas | `/rutas-crud.openapi/health`, `/rutas-mid.openapi/health` |
+| Pasajeros y reputación | `/perfiles-y-calificaciones/health`, `/puntaje-y-calificaciones/health` |
+| Reservas | `/reservas-crud/health`, `/reservas-mid/health` |
+
+Para depurar desde el equipo local, estos puertos escuchan en `127.0.0.1`:
+
+| Servicio | Puerto |
+| --- | --- |
+| Gateway KrakenD | 8080 |
+| Emisor JWT | 4000 |
+| Rutas CRUD y MID | 8081 y 8082 |
+| Perfiles CRUD y MID | 3001 y 3002 |
+| Reservas CRUD y MID | 3003 y 3004 |
+| MongoDB | 27017 |
+| PostgreSQL de Perfiles y de Reservas | 5433 y 5434 |
+
+Las APIs y el emisor tienen `/health`. Para operaciones directas de negocio, usa el valor de `CLUSTER_SECRET` en `X-Cluster-Secret` para Rutas o en `X-Gateway-Secret` para Perfiles y Reservas. El flujo con token JWT usa el gateway.
+
+Pide un token de demostración a `POST /token` con `grant_type=client_credentials`, `client_id=usr-01` y el valor de `DEMO_SECRET`. Usa el token como `Authorization: Bearer <token>` en las operaciones de negocio. El gateway expone los prefijos de los contratos y rutas directas como `/rutas`, `/perfiles` y `/reservas`. En Rutas, el gateway deriva `X-Usuario-Id` del sujeto del JWT.
+
+Para cargar las 15 rutas de la demostración y detener el clúster cuando termines:
+
+```bash
+docker compose --env-file .env.cluster -f compose.yaml -f compose.local.yaml --profile herramientas run --rm seed
+docker compose --env-file .env.cluster -f compose.yaml -f compose.local.yaml down
+```
+
+`ORS_API_KEY` habilita la generación automática de trazados y `OPENAI_API_KEY` habilita la moderación externa. Ambas son opcionales para el arranque y pueden definirse en `.env.cluster`.
+
+## Despliegue independiente
+
+Cada archivo en [`deploy/`](deploy/) despliega un servicio como proyecto Compose propio. El host de destino necesita Docker Compose y acceso al registro de imágenes. Los CRUD reciben las conexiones a MongoDB y PostgreSQL por variables de entorno y aplican las migraciones que les corresponden al arrancar.
+
+1. Desde un equipo con los repositorios hermanos, construye las imágenes con `docker compose --env-file .env.cluster -f compose.yaml -f compose.local.yaml build`. Etiqueta y publica las imágenes con la referencia versionada que usarás en el despliegue. Rutas usa `subete/rutas-crud:local` y `subete/rutas-mid:local`. Las demás imágenes locales se llaman `subete-perfiles-crud`, `subete-perfiles-mid`, `subete-reservas-crud`, `subete-reservas-mid`, `subete-emisor` y `subete-gateway-config`.
+2. Copia [`deploy/.env.deploy.example`](deploy/.env.deploy.example) como `deploy/.env.deploy.<servicio>` en el host de destino. Incluye el bloque del servicio, las variables compartidas que consume su Compose y la referencia a su imagen. Cada servicio recibe solo las variables declaradas en su archivo.
+3. Con las bases de datos y los orígenes de red disponibles, despliega cada proyecto por separado. Por ejemplo, desde `subete-infra`:
+
+```powershell
+docker compose --env-file deploy/.env.deploy.rutas-crud -f deploy/compose.rutas-crud.yaml up -d --pull always
+docker compose --env-file deploy/.env.deploy.gateway -f deploy/compose.gateway.yaml up -d --pull always --wait
+```
+
+El puerto publicado escucha en `127.0.0.1` por defecto para usar un proxy HTTPS en el mismo host. Configura `BIND_IP` con la IP privada correspondiente si el proxy o los consumidores llegan por otro equipo. Los seis orígenes que configuras en el gateway y `EMISOR_URL` deben responder desde el host de KrakenD. `GATEWAY_URL` debe responder desde los MID. El CRUD de Rutas llama al origen directo de `RUTAS_MID_URL` para generar trazados.
+
+### Configuración de KrakenD por entorno
+
+Un KrakenD por entorno enruta a las seis APIs y al emisor. Su proyecto genera `krakend.json` y `jwks.json` al arrancar usando los mismos contratos que el clúster local. Para otro entorno, cambia las URLs, las credenciales o los valores de JWT en su archivo de variables y vuelve a ejecutar el Compose del gateway. Un despliegue de una API que conserva su URL puede actualizarse por separado.
+
+El emisor y el gateway deben coincidir en `CLUSTER_JWT`, `JWT_ISSUER`, `JWT_AUDIENCE` y `JWT_KID`. Las APIs y el gateway comparten `CLUSTER_SECRET`. El emisor registra en `CLIENTES_JSON` los IDs, secretos y alcances que usarán los MID. Agrega allí los clientes externos que deban poder pedir tokens.
+
+## Levantar solo el grupo A
 
 ```bash
 cp .env.example .env
 docker compose up -d                                               # imágenes publicadas en GHCR
-docker compose -f compose.yaml -f compose.local.yaml up -d --build # o construidas desde ../trip-forge-*
 docker compose --profile herramientas run --rm seed                # 15 rutas de demostración
 ```
 
-## Pruebas e2e
+## Pruebas e2e del grupo A
 
 ```bash
 e2e/smoke.sh               # /health de ambos servicios

@@ -1,0 +1,41 @@
+name: subete-gateway
+
+services:
+  gateway-config:
+    image: ${GATEWAY_CONFIG_IMAGE:?Configura GATEWAY_CONFIG_IMAGE}
+    environment:
+      JWT_SECRET: ${CLUSTER_JWT:?Configura CLUSTER_JWT}
+      JWT_ISSUER: ${JWT_ISSUER:-emisor-cluster}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-cluster}
+      JWT_KID: ${JWT_KID:-clave-1}
+      GATEWAY_SECRET: ${CLUSTER_SECRET:?Configura CLUSTER_SECRET}
+      EMISOR_URL: ${EMISOR_URL:?Configura EMISOR_URL}
+      "RUTAS_CRUD.OPENAPI_URL": ${RUTAS_CRUD_URL:?Configura RUTAS_CRUD_URL}
+      "RUTAS_MID.OPENAPI_URL": ${RUTAS_MID_URL:?Configura RUTAS_MID_URL}
+      PERFILES_Y_CALIFICACIONES_URL: ${PERFILES_CRUD_URL:?Configura PERFILES_CRUD_URL}
+      PUNTAJE_Y_CALIFICACIONES_URL: ${PERFILES_MID_URL:?Configura PERFILES_MID_URL}
+      RESERVAS_CRUD_URL: ${RESERVAS_CRUD_URL:?Configura RESERVAS_CRUD_URL}
+      RESERVAS_MID_URL: ${RESERVAS_MID_URL:?Configura RESERVAS_MID_URL}
+    volumes:
+      - gateway-config:/config
+
+  gateway:
+    image: ${KRAKEND_IMAGE:-krakend:2.13}
+    restart: unless-stopped
+    command: ["run", "-c", "/config/krakend.json"]
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${GATEWAY_PORT:-8080}:8080"
+    volumes:
+      - gateway-config:/config:ro
+    depends_on:
+      gateway-config:
+        condition: service_completed_successfully
+        restart: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/__health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+volumes:
+  gateway-config:

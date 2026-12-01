@@ -1,16 +1,221 @@
-# Override para desarrollar sin esperar a GHCR: construye el CRUD y el MID desde las carpetas
-# hermanas (scripts/clonar.sh las deja junto a este repo).
-#   docker compose -f compose.yaml -f compose.local.yaml up -d --build
-# Cada repo trae su propio Dockerfile (plantilla en docs/plantilla-ci/).
+# Clúster completo desde los repositorios hermanos.
+# docker compose --env-file .env.cluster -f compose.yaml -f compose.local.yaml up -d --build --wait
+name: subete
+
+x-secreto-gateway: &secreto-gateway ${CLUSTER_SECRET:?Configura CLUSTER_SECRET en .env.cluster}
+x-jwt: &jwt
+  JWT_SECRET: ${CLUSTER_JWT:?Configura CLUSTER_JWT en .env.cluster}
+  JWT_ISSUER: emisor-cluster
+  JWT_AUDIENCE: cluster
+  JWT_KID: clave-1
+x-gateway-url: &gateway-url http://gateway:8080
+x-salud-node: &salud-node
+  interval: 5s
+  timeout: 3s
+  retries: 12
+  start_period: 5s
+x-postgres: &postgres
+  image: postgres:16
+  healthcheck:
+    test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+    interval: 5s
+    timeout: 3s
+    retries: 12
+
 services:
   rutas-crud:
-    image: trip-forge-crud:local
+    image: subete/rutas-crud:local
     pull_policy: build
-    build:
-      context: ../trip-forge-crud
+    build: ../trip-forge-crud
+    environment:
+      GATEWAY_SECRET: *secreto-gateway
 
   rutas-mid:
-    image: trip-forge-mid:local
+    image: subete/rutas-mid:local
     pull_policy: build
+    build: ../trip-forge-mid
+    depends_on: !reset []
+    environment:
+      GATEWAY_SECRET: *secreto-gateway
+      GATEWAY_URL: *gateway-url
+      RUTAS_CRUD_URL: http://gateway:8080/rutas-crud.openapi
+      REPUTACION_URL: http://gateway:8080/puntaje-y-calificaciones
+      RUTAS_CLIENT_ID: rutas-mid
+      RUTAS_CLIENT_SECRET: ${RUTAS_SECRET:?Configura RUTAS_SECRET en .env.cluster}
+      REPUTACION_CLIENT_ID: rutas-mid
+      REPUTACION_CLIENT_SECRET: ${RUTAS_SECRET:?Configura RUTAS_SECRET en .env.cluster}
+
+  reputacion-stub:
+    profiles: [stub]
+
+  postgres-perfiles:
+    <<: *postgres
+    ports:
+      - "127.0.0.1:${POSTGRES_PERFILES_PORT:-5433}:5432"
+    environment:
+      POSTGRES_DB: perfiles
+      POSTGRES_USER: perfiles
+      POSTGRES_PASSWORD: ${CLUSTER_DB_PASSWORD:?Configura CLUSTER_DB_PASSWORD en .env.cluster}
+    networks: [datos-perfiles]
+    volumes:
+      - perfiles-data:/var/lib/postgresql/data
+
+  postgres-reservas:
+    <<: *postgres
+    ports:
+      - "127.0.0.1:${POSTGRES_RESERVAS_PORT:-5434}:5432"
+    environment:
+      POSTGRES_DB: reservas
+      POSTGRES_USER: reservas
+      POSTGRES_PASSWORD: ${CLUSTER_DB_PASSWORD:?Configura CLUSTER_DB_PASSWORD en .env.cluster}
+    networks: [datos-reservas]
+    volumes:
+      - reservas-data:/var/lib/postgresql/data
+
+  perfiles-crud:
+    init: true
+    build: ../Subete-ServicePyC-TSNode/services/crud-api
+    ports:
+      - "127.0.0.1:${PERFILES_CRUD_PORT:-3001}:3001"
+    command: ["sh", "-ec", "npm run db:migrar:prod && exec node dist/server.js"]
+    environment:
+      CRUD_API_PORT: "3001"
+      DATABASE_URL: postgresql://perfiles:${CLUSTER_DB_PASSWORD:?Configura CLUSTER_DB_PASSWORD en .env.cluster}@postgres-perfiles:5432/perfiles
+      GATEWAY_SECRET: *secreto-gateway
+    depends_on:
+      postgres-perfiles:
+        condition: service_healthy
+    networks: [default, datos-perfiles]
+    healthcheck:
+      <<: *salud-node
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+
+  perfiles-mid:
+    init: true
+    build: ../Subete-ServicePyC-TSNode/services/mid-api
+    ports:
+      - "127.0.0.1:${PERFILES_MID_PORT:-3002}:3002"
+    environment:
+      MID_API_PORT: "3002"
+      GATEWAY_SECRET: *secreto-gateway
+      GATEWAY_URL: *gateway-url
+      GATEWAY_CLIENT_ID: perfiles-mid
+      GATEWAY_CLIENT_SECRET: ${PERFILES_SECRET:?Configura PERFILES_SECRET en .env.cluster}
+      CRUD_URL: http://gateway:8080/perfiles-y-calificaciones
+      RESERVAS_URL: http://gateway:8080/reservas-crud
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    healthcheck: &salud-mid
+      <<: *salud-node
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+
+  reservas-crud:
+    init: true
+    ports:
+      - "127.0.0.1:${RESERVAS_CRUD_PORT:-3003}:3001"
     build:
-      context: ../trip-forge-mid
+      context: ../reservas-subete
+      dockerfile: apps/reservas-crud/Dockerfile
+    command: ["sh", "-ec", "npm run migrate:release && exec node dist/server.js"]
+    environment:
+      CRUD_PORT: "3001"
+      DATABASE_URL: postgresql://reservas:${CLUSTER_DB_PASSWORD:?Configura CLUSTER_DB_PASSWORD en .env.cluster}@postgres-reservas:5432/reservas
+      GATEWAY_INTERNAL_SECRET: *secreto-gateway
+    depends_on:
+      postgres-reservas:
+        condition: service_healthy
+    networks: [default, datos-reservas]
+    healthcheck:
+      <<: *salud-node
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+
+  reservas-mid:
+    init: true
+    ports:
+      - "127.0.0.1:${RESERVAS_MID_PORT:-3004}:3002"
+    build:
+      context: ../reservas-subete
+      dockerfile: apps/reservas-mid/Dockerfile
+    environment:
+      MID_PORT: "3002"
+      GATEWAY_URL: *gateway-url
+      GATEWAY_CLIENT_ID: reservas-mid
+      GATEWAY_CLIENT_SECRET: ${RESERVAS_SECRET:?Configura RESERVAS_SECRET en .env.cluster}
+      GATEWAY_INTERNAL_SECRET: *secreto-gateway
+    healthcheck: *salud-mid
+
+  emisor:
+    init: true
+    build: ../Cluster-Subete-viajes-compartidos/emisor-tokens
+    ports:
+      - "127.0.0.1:${EMISOR_PORT:-4000}:4000"
+    environment:
+      <<: *jwt
+      CLIENTES_JSON: >-
+        {
+          "rutas-mid": {"secret":"${RUTAS_SECRET:?Configura RUTAS_SECRET en .env.cluster}","scopes":["rutas:leer","perfiles:leer"]},
+          "perfiles-mid": {"secret":"${PERFILES_SECRET:?Configura PERFILES_SECRET en .env.cluster}","scopes":["perfiles:leer","perfiles:escribir","calificaciones:escribir","reservas:leer"]},
+          "reservas-mid": {"secret":"${RESERVAS_SECRET:?Configura RESERVAS_SECRET en .env.cluster}","scopes":["rutas:leer","rutas:escribir","perfiles:leer","reservas:leer","reservas:escribir"]},
+          "usr-01": {"secret":"${DEMO_SECRET:?Configura DEMO_SECRET en .env.cluster}","scopes":["rutas:leer","rutas:escribir","perfiles:leer","perfiles:escribir","calificaciones:escribir","reservas:leer","reservas:escribir"]}
+        }
+    healthcheck:
+      <<: *salud-node
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+
+  gateway-config:
+    build:
+      context: ./gateway
+      additional_contexts:
+        cluster: ../Cluster-Subete-viajes-compartidos
+    environment:
+      <<: *jwt
+      GATEWAY_SECRET: *secreto-gateway
+      EMISOR_URL: http://emisor:4000
+      "RUTAS_CRUD.OPENAPI_URL": http://rutas-crud:8081
+      "RUTAS_MID.OPENAPI_URL": http://rutas-mid:8082
+      PERFILES_Y_CALIFICACIONES_URL: http://perfiles-crud:3001
+      PUNTAJE_Y_CALIFICACIONES_URL: http://perfiles-mid:3002
+      RESERVAS_CRUD_URL: http://reservas-crud:3001
+      RESERVAS_MID_URL: http://reservas-mid:3002
+    volumes:
+      - gateway-config:/config
+
+  gateway:
+    image: krakend:2.13
+    command: ["run", "-c", "/config/krakend.json"]
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
+    volumes:
+      - gateway-config:/config:ro
+    depends_on:
+      gateway-config:
+        condition: service_completed_successfully
+        restart: true
+      emisor:
+        condition: service_healthy
+      perfiles-crud:
+        condition: service_healthy
+      perfiles-mid:
+        condition: service_healthy
+      reservas-crud:
+        condition: service_healthy
+      reservas-mid:
+        condition: service_healthy
+      rutas-crud:
+        condition: service_started
+      rutas-mid:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/rutas-crud.openapi/health && wget -q -O /dev/null http://127.0.0.1:8080/rutas-mid.openapi/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+networks:
+  # Cada PostgreSQL comparte red con su propio CRUD y publica un puerto en localhost.
+  datos-perfiles: {}
+  datos-reservas: {}
+
+volumes:
+  perfiles-data:
+  reservas-data:
+  gateway-config:

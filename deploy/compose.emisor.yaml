@@ -1,0 +1,23 @@
+name: subete-emisor
+
+services:
+  emisor:
+    restart: unless-stopped
+    image: ${EMISOR_IMAGE:?Configura EMISOR_IMAGE}
+    init: true
+    environment:
+      PORT: "4000"
+      JWT_SECRET: ${CLUSTER_JWT:?Configura CLUSTER_JWT}
+      JWT_ISSUER: ${JWT_ISSUER:-emisor-cluster}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-cluster}
+      JWT_KID: ${JWT_KID:-clave-1}
+      TOKEN_EXPIRA_SEG: ${TOKEN_EXPIRA_SEG:-300}
+      CLIENTES_JSON: ${CLIENTES_JSON:?Configura CLIENTES_JSON}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${EMISOR_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s

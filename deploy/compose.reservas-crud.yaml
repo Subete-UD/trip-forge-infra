@@ -1,0 +1,22 @@
+name: subete-reservas-crud
+
+services:
+  reservas-crud:
+    restart: unless-stopped
+    image: ${RESERVAS_CRUD_IMAGE:?Configura RESERVAS_CRUD_IMAGE}
+    init: true
+    command: ["sh", "-ec", "npm run migrate:release && exec node dist/server.js"]
+    environment:
+      CRUD_PORT: "3001"
+      DATABASE_URL: ${RESERVAS_DATABASE_URL:?Configura RESERVAS_DATABASE_URL}
+      DB_SSL: ${RESERVAS_DB_SSL:-false}
+      DB_SSL_CA: ${RESERVAS_DB_SSL_CA:-}
+      GATEWAY_INTERNAL_SECRET: ${CLUSTER_SECRET:?Configura CLUSTER_SECRET}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${RESERVAS_CRUD_PORT:-3003}:3001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
