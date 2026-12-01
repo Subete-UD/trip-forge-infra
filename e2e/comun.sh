@@ -8,7 +8,7 @@ MID_URL="${MID_URL:-http://127.0.0.1:8082}"
 # Si el gateway exige la cabecera secreta, se envía; con GATEWAY_SECRET vacío no se manda nada.
 CABECERA_SECRETA=()
 if [ -n "${GATEWAY_SECRET:-}" ]; then
-  CABECERA_SECRETA=(-H "X-Cluster-Secret: ${GATEWAY_SECRET}")
+  CABECERA_SECRETA=(-H "X-Gateway-Secret: ${GATEWAY_SECRET}")
 fi
 
 FALLAS=0

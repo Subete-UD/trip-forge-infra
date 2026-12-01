@@ -62,7 +62,7 @@ Para depurar desde el equipo local, estos puertos escuchan en `127.0.0.1`:
 | MongoDB | 27017 |
 | PostgreSQL de Perfiles y de Reservas | 5433 y 5434 |
 
-Las APIs y el emisor tienen `/health`. Para operaciones directas de negocio, usa el valor de `CLUSTER_SECRET` en `X-Cluster-Secret` para Rutas o en `X-Gateway-Secret` para Perfiles y Reservas. El flujo con token JWT usa el gateway.
+Las APIs y el emisor tienen `/health`. Para operaciones directas de negocio, usa el valor de `CLUSTER_SECRET` en `X-Gateway-Secret`. El flujo con token JWT usa el gateway.
 
 Pide un token de demostración a `POST /token` con `grant_type=client_credentials`, `client_id=usr-01` y el valor de `DEMO_SECRET`. Usa el token como `Authorization: Bearer <token>` en las operaciones de negocio. El gateway expone los prefijos de los contratos y rutas directas como `/rutas`, `/perfiles` y `/reservas`. En Rutas, el gateway deriva `X-Usuario-Id` del sujeto del JWT.
 
