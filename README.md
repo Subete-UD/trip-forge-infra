@@ -1,4 +1,4 @@
-# subete-infra
+# trip-forge-infra
 
 Infraestructura local de Súbete. El clúster integra Rutas y conductores (A), Pasajeros y reputación (B) y Reservas (C) con el gateway KrakenD y el emisor JWT. El Compose base también permite ejecutar el grupo A por separado.
 
@@ -9,9 +9,9 @@ Infraestructura local de Súbete. El clúster integra Rutas y conductores (A), P
 | `Subete-ServicePyC-TSNode` | APIs de perfiles, calificaciones y puntaje | Grupo B |
 | `reservas-subete` | APIs de reservas y clima | Grupo C |
 | `Cluster-Subete-viajes-compartidos` | Gateway, emisor de tokens y contratos del clúster | Clúster Súbete |
-| `subete-infra` (este) | Compose, pruebas e2e y documentación | Kevin Tovar |
+| `trip-forge-infra` (este) | Compose, pruebas e2e y documentación | Kevin Tovar |
 
-> **Estado:** en construcción. El avance está en el [tablero](https://github.com/orgs/Subete-UD/projects/2).
+> **Estado:** entrega final del curso. El avance histórico está en el [tablero](https://github.com/orgs/Subete-UD/projects/2).
 
 ## Arquitectura del grupo A
 
@@ -19,9 +19,103 @@ Infraestructura local de Súbete. El clúster integra Rutas y conductores (A), P
 
 Los servicios del grupo A siguen una arquitectura hexagonal (`domain`, `app`, `adapters`). El diagrama de cada uno está en su README.
 
+## Arquitectura del clúster completo
+
+![Arquitectura completa del clúster Súbete](docs/arquitectura-cluster.svg)
+
+El clúster integra tres grupos de servicios:
+
+| Grupo | Servicios | Base de datos | Responsabilidad |
+| --- | --- | --- | --- |
+| **A · Rutas y conductores** | `trip-forge-crud`, `trip-forge-mid` | MongoDB 8.0 | Publicar rutas, buscar compatibles, panel del conductor |
+| **B · Pasajeros y reputación** | `perfiles-y-calificaciones`, `puntaje-y-calificaciones` (Subete-ServicePyC-TSNode) | PostgreSQL | Perfiles, calificaciones, puntaje de confianza |
+| **C · Reservas** | `reservas-crud`, `reservas-mid` (reservas-subete) | PostgreSQL | Reservar cupos, cancelar, calcular costos |
+
+**Componentes compartidos:**
+
+- **Gateway KrakenD** (`Cluster-Subete-viajes-compartidos`): enrutamiento por prefijo, validación OAuth2, inyección de `X-Gateway-Secret` y `X-Usuario-Id`.
+- **Emisor JWT**: firma tokens `client_credentials` con scopes (`rutas:leer`, `rutas:escribir`, `perfiles:leer`, `reservas:leer`).
+
+**Integraciones entre grupos:**
+
+1. **MID Rutas → Pasajeros y reputación**: consulta `GET /perfiles/{id}/puntaje` para calcular ranking y excluir `en_observacion`.
+2. **MID Reputación → Reservas**: consulta historial de reservas para calcular tasa de cancelación.
+3. **MID Reservas → Rutas**: consulta `GET /rutas/{id}` y descuenta cupos con `PATCH /rutas/{id}/cupos`.
+4. **MID Reservas → Pasajeros y reputación**: verifica insignia del pasajero antes de reservar.
+
+Ver [matriz de integraciones](#matriz-de-integraciones) para detalles de scopes y endpoints.
+
+## Flujo de demostración
+
+![Secuencia del flujo de demostración de 13 pasos](docs/secuencia-demo.svg)
+
+El enunciado (sección 9) define 13 pasos para demostrar el clúster de punta a punta:
+
+1. Llamar sin token → 401
+2. Token sin scope correcto → 403
+3. `GET /rutas/compatibles` → 200 con rutas ordenadas
+4. `GET /perfiles/{id}/puntaje` → 200 con insignia
+5. `POST /reservas/reservar-cupo` → 201 con cupo descontado
+6. Reserva duplicada → 409
+7. Usuario `en_observacion` → 403
+8. Dos reservas simultáneas por último cupo → una 201, otra 409
+9. Ruta inexistente → 404
+10. Cancelación tardía → 200 con penalización
+11. Completar reserva y calificar → 201
+12. Reconsultar puntaje → cambió
+13. Apagar reputación y repetir búsqueda → 503
+
+El script `e2e/demo.sh` implementa estos pasos para el grupo A. Los grupos B y C tienen sus propios scripts e2e.
+
+## Despliegue en AWS
+
+![Arquitectura de despliegue en AWS](docs/arquitectura-aws.svg)
+
+El **grupo A** (`trip-forge-crud` y `trip-forge-mid`) se despliega en **Amazon ECS Express Mode** (Fargate serverless) con imágenes publicadas en **Amazon ECR** y **GHCR**. Los grupos B y C, el gateway KrakenD y el emisor JWT se despliegan en **Azure Container Apps**.
+
+**Flujo de despliegue:**
+
+1. PR se fusiona a `main` → GitHub Actions ejecuta `verify`, `image` y `deploy`.
+2. `deploy` se autentica en AWS por **OIDC** (sin access keys en GitHub).
+3. Construye imagen `linux/amd64`, publica en ECR y GHCR por digest.
+4. Actualiza servicio ECS por `serviceRevisionArn`.
+5. Espera deployment y hace smoke test `curl /health`.
+
+**Componentes AWS:**
+
+| Servicio | Función |
+| --- | --- |
+| ECS Express Mode | Ejecuta contenedores en Fargate, URL HTTPS pública |
+| ECR | Registro de imágenes Docker de AWS |
+| SSM Parameter Store | Secretos cifrados (`GATEWAY_SECRET`, `ORS_API_KEY`, etc.) |
+| IAM Role (OIDC) | Autenticación temporal de GitHub Actions |
+| GitHub Environment `production-runtime` | Variables y secretos del pipeline |
+
+Cada servicio del grupo A tiene su propio servicio ECS y su URL HTTPS pública; el gateway de Azure enruta a esas URLs. Ver sección [Despliegue independiente](#despliegue-independiente) para compose files alternativos en VPS.
+
+## Matriz de integraciones
+
+| # | Consumidor | Proveedor | Endpoint | Scope | Propósito |
+| --- | --- | --- | --- | --- | --- |
+| 1 | MID Rutas | Pasajeros y reputación | `GET /perfiles/{id}/puntaje` | `perfiles:leer` | Ranking y exclusión de `en_observacion` |
+| 2 | MID Reputación | Reservas | `GET /reservas?usuarioId&estado` | `reservas:leer` | Historial para tasa de cancelación |
+| 3 | MID Reservas | Rutas | `GET /rutas/{id}`, `PATCH /rutas/{id}/cupos` | `rutas:leer`, `rutas:escribir` | Validar ruta y descontar cupo |
+| 4 | MID Reservas | Pasajeros y reputación | `GET /perfiles/{id}/puntaje` | `perfiles:leer` | Verificar insignia del pasajero |
+
+## Alcances del gateway
+
+| Scope | Permite | Quién lo usa |
+| --- | --- | --- |
+| `rutas:leer` | Consultar rutas | MID Reservas, MID Rutas (lectura) |
+| `rutas:escribir` | Descontar/devolver cupos | MID Reservas |
+| `perfiles:leer` | Consultar perfiles y puntajes | MID Rutas, MID Reservas |
+| `reservas:leer` | Consultar reservas de un usuario | MID Reputación |
+
+El gateway emite tokens `client_credentials` con estos scopes. Cada MID solicita solo los scopes mínimos que necesita.
+
 ## Levantar todo el clúster
 
-Deja los repositorios hermanos de `subete-infra` con estos nombres: `trip-forge-crud`, `trip-forge-mid`, `Subete-ServicePyC-TSNode`, `reservas-subete` y `Cluster-Subete-viajes-compartidos`. Ejecuta los comandos desde `subete-infra` con Docker Desktop en modo Linux y Docker Compose 2.24.4 o posterior.
+Deja los repositorios hermanos de `trip-forge-infra` con estos nombres: `trip-forge-crud`, `trip-forge-mid`, `Subete-ServicePyC-TSNode`, `reservas-subete` y `Cluster-Subete-viajes-compartidos`. Ejecuta los comandos desde `trip-forge-infra` con Docker Desktop en modo Linux y Docker Compose 2.24.4 o posterior.
 
 Para preparar `.env.cluster` desde PowerShell 7, este comando genera los valores faltantes y conserva las credenciales existentes:
 
@@ -81,7 +175,7 @@ Cada archivo en [`deploy/`](deploy/) despliega un servicio como proyecto Compose
 
 1. Desde un equipo con los repositorios hermanos, construye las imágenes con `docker compose --env-file .env.cluster -f compose.yaml -f compose.local.yaml build`. Etiqueta y publica las imágenes con la referencia versionada que usarás en el despliegue. Rutas usa `subete/rutas-crud:local` y `subete/rutas-mid:local`. Las demás imágenes locales se llaman `subete-perfiles-crud`, `subete-perfiles-mid`, `subete-reservas-crud`, `subete-reservas-mid`, `subete-emisor` y `subete-gateway-config`.
 2. Copia [`deploy/.env.deploy.example`](deploy/.env.deploy.example) como `deploy/.env.deploy.<servicio>` en el host de destino. Incluye el bloque del servicio, las variables compartidas que consume su Compose y la referencia a su imagen. Cada servicio recibe solo las variables declaradas en su archivo.
-3. Con las bases de datos y los orígenes de red disponibles, despliega cada proyecto por separado. Por ejemplo, desde `subete-infra`:
+3. Con las bases de datos y los orígenes de red disponibles, despliega cada proyecto por separado. Por ejemplo, desde `trip-forge-infra`:
 
 ```powershell
 docker compose --env-file deploy/.env.deploy.rutas-crud -f deploy/compose.rutas-crud.yaml up -d --pull always
@@ -160,7 +254,7 @@ El MID genera el trazado vial de una ruta con [openrouteservice](https://openrou
 | Límites | Plan gratuito estándar: Directions con 2.000 solicitudes por día y 40 por minuto, según su [página de planes](https://openrouteservice.org/plans/) (consultada el 2026-11-30). Existe un plan colaborativo con más cuota para organizaciones académicas, humanitarias o sin ánimo de lucro, previa solicitud; no se usa. Si se excede, el API responde con error y, si se insiste, bloquea la clave por un tiempo |
 | Costo | Gratuito en el plan estándar |
 | Autenticación | Clave de API (`ORS_API_KEY`) en la cabecera `Authorization`. Solo la usa el MID; nunca se devuelve en respuestas ni se registra, y no está en el repositorio |
-| Atribución | Sus [términos](https://openrouteservice.org/terms-of-service/) piden mostrar «© openrouteservice.org by HeiGIT \| Map data © OpenStreetMap contributors» y licencian los resultados con CC BY 4.0. Este sistema no dibuja mapas, así que la atribución se declara aquí. Pendiente: incluirla también en la descripción del contrato OpenAPI del MID |
+| Atribución | Sus [términos](https://openrouteservice.org/terms-of-service/) piden mostrar «© openrouteservice.org by HeiGIT \| Map data © OpenStreetMap contributors» y licencian los resultados con CC BY 4.0. Este sistema no dibuja mapas, así que la atribución se declara aquí y en la descripción del contrato OpenAPI del MID |
 | Si falla | Plazo total `ORS_TIMEOUT_MS` (4000 ms) y un único reintento ante error de red, 429 o 5xx transitorio. Los trazados válidos se guardan en caché en memoria del MID por coordenadas y perfil durante `ORS_CACHE_TTL_S` (3600 s). Sin entrada en caché, la publicación automática responde 503 y el cliente puede enviar el trazado manualmente; un trayecto inexistente responde 422 |
 | Sin clave | Búsqueda y panel funcionan igual; solo la generación automática de trazados responde 503 |
 | Pruebas | Usan un servidor HTTP simulado: no gastan cuota ni necesitan clave |
@@ -169,7 +263,15 @@ La configuración está en [`.env.example`](.env.example) (`ORS_URL`, `ORS_PROFI
 
 ## Plataforma de despliegue
 
-Todavía no hay clúster ni plataforma elegida, así que hoy el sistema corre **en local con Docker Compose** (ver [Levantar todo](#levantar-todo)); `scripts/desplegar-local.sh` lo levanta y comprueba `/health` de cada servicio. Lo que ya existe del camino a producción: cada repo publica su imagen en GitHub Container Registry cuando se fusiona un PR (plantilla en [`docs/plantilla-ci`](docs/plantilla-ci/README.md)). Falta el despliegue automático con prueba de humo a `/health` y la base MongoDB administrada: se agregan cuando el clúster elija plataforma (tarea K-07). La plataforma que se elija debe ofrecer Mongo o una API compatible que soporte el índice `2dsphere` sobre un `LineString` y la actualización condicional de cupos, y guardar `GATEWAY_SECRET` y las claves como secretos de la plataforma, no en el repositorio.
+El sistema corre **en local con Docker Compose** (ver [Levantar todo el clúster](#levantar-todo-el-clúster)); `scripts/desplegar-local.sh` lo levanta y comprueba `/health` de cada servicio. En producción el despliegue está dividido por grupo:
+
+| Componente | Plataforma | Pipeline |
+| --- | --- | --- |
+| Grupo A (`trip-forge-crud`, `trip-forge-mid`) | Amazon ECS Express Mode (Fargate) + Amazon ECR | [Despliegue en AWS](#despliegue-en-aws) |
+| Grupos B y C | Azure Container Apps + ACR | workflow de cada repo |
+| Gateway KrakenD y emisor JWT | Azure Container Apps + ACR | `Cluster-Subete-viajes-compartidos` |
+
+Cada repo publica su imagen al fusionar un PR (plantilla en [`docs/plantilla-ci`](docs/plantilla-ci/README.md)) y el pipeline despliega y prueba `/health`. El grupo A se conecta a MongoDB por `MONGODB_URI`; la base debe ofrecer el índice `2dsphere` sobre un `LineString` y la actualización condicional de cupos. `GATEWAY_SECRET` y las claves de terceros viven como secretos de plataforma (SSM Parameter Store para el grupo A y secretos de Container Apps para B, C y el gateway), nunca en el repositorio.
 
 Las imágenes de GHCR son **privadas** por defecto: para descargarlas hace falta `docker login ghcr.io` con un token con permiso `read:packages`, o que alguien con permisos en la organización cambie el paquete a público.
 

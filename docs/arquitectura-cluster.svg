@@ -1,0 +1,119 @@
+<svg viewBox="0 0 1400 900" width="1400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Clúster Súbete: arquitectura completa</title>
+<desc id="descripcion">Arquitectura del clúster con los grupos A, B y C, gateway KrakenD, emisor JWT, bases de datos, APIs de terceros e integraciones entre grupos.</desc>
+<defs><marker id="arrow-gray" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#5d6b78"/></marker><marker id="arrow-teal" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0c7f72"/></marker><marker id="arrow-amber" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#b45309"/></marker><marker id="arrow-blue" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0759a8"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="40.0" y="32.0" fill="#202b37" font-size="20" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="start">Arquitectura del clúster Súbete</text>
+<text x="40.0" y="54.0" fill="#5d6b78" font-size="10" font-weight="400" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="start">Tres grupos, gateway, emisor JWT, bases de datos y APIs de terceros. Despliegue: grupo A en AWS ECS Express; grupos B y C, gateway y emisor en Azure Container Apps.</text>
+<rect x="40.0" y="300.0" width="150.0" height="64.0" rx="6" fill="#ffffff" stroke="#202b37" stroke-width="1.2"/>
+<text x="115.0" y="326.9" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Cliente / Postman</text>
+<text x="115.0" y="343.5" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">JWT Bearer · REST</text>
+<rect x="240.0" y="300.0" width="180.0" height="64.0" rx="6" fill="#eaf3fc" stroke="#0759a8" stroke-width="1.2"/>
+<text x="330.0" y="326.9" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Gateway KrakenD</text>
+<text x="330.0" y="343.5" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">:8080 · OAuth2 · routing</text>
+<rect x="240.0" y="450.0" width="180.0" height="64.0" rx="6" fill="#ffffff" stroke="#202b37" stroke-width="1.2"/>
+<text x="330.0" y="476.9" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Emisor JWT</text>
+<text x="330.0" y="493.5" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">client_credentials</text>
+<line x1="190.0" y1="332.0" x2="240.0" y2="332.0" stroke="#5d6b78" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="185.2" y="313.0" width="59.6" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="215.0" y="322.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">Bearer JWT</text>
+<path d="M95,364 V482 H240" fill="none" stroke="#5d6b78" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="137.2" y="465.0" width="59.6" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="167.0" y="474.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">pide token</text>
+<path d="M240,502 H125 V364" fill="none" stroke="#5d6b78" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="171.6" y="503.0" width="24.9" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="184.0" y="512.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">JWT</text>
+<path d="M330,364 V450" fill="none" stroke="#5d6b78" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)" stroke-dasharray="5,4"/>
+<rect x="340.0" y="403.0" width="104.2" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="340.0" y="412.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="start">JWKS · valida firma</text>
+<rect x="700.0" y="70.0" width="460.0" height="190.0" rx="8" fill="#f8fafc" stroke="#d7dee6" stroke-width="0.9"/>
+<rect x="708.0" y="75.0" width="174.4" height="13.0" rx="2" fill="#ffffff" stroke="#ffffff" stroke-width="0"/>
+<text x="795.2" y="85.0" fill="#72808d" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">GRUPO A · RUTAS Y CONDUCTORES</text>
+<text x="710.0" y="251.0" fill="#72808d" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="start" letter-spacing="0.04em">Despliegue: AWS · ECS Express</text>
+<rect x="730.0" y="110.0" width="170.0" height="52.0" rx="6" fill="#eaf3fc" stroke="#0759a8" stroke-width="1.2"/>
+<text x="815.0" y="131.8" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">rutas-crud</text>
+<text x="815.0" y="145.4" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">:8081 · Go</text>
+<rect x="930.0" y="110.0" width="170.0" height="52.0" rx="6" fill="#ffffff" stroke="#202b37" stroke-width="1.2"/>
+<text x="1015.0" y="131.8" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">rutas-mid</text>
+<text x="1015.0" y="145.4" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">:8082 · Go</text>
+<rect x="730.0" y="188.0" width="370.0" height="44.0" rx="6" fill="#f1f4f7" stroke="#5d6b78" stroke-width="1.2"/>
+<text x="915.0" y="206.5" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">MongoDB 8.0</text>
+<text x="915.0" y="217.9" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">índice 2dsphere · LineString</text>
+<line x1="815.0" y1="162.0" x2="815.0" y2="188.0" stroke="#5d6b78" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="825.0" y="167.0" width="49.7" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="825.0" y="176.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="start">persiste</text>
+<line x1="930.0" y1="136.0" x2="900.0" y2="136.0" stroke="#5d6b78" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="890.2" y="117.0" width="49.7" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="915.0" y="126.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">consulta</text>
+<rect x="700.0" y="290.0" width="460.0" height="190.0" rx="8" fill="#f8fafc" stroke="#d7dee6" stroke-width="0.9"/>
+<rect x="708.0" y="295.0" width="191.2" height="13.0" rx="2" fill="#ffffff" stroke="#ffffff" stroke-width="0"/>
+<text x="803.6" y="305.0" fill="#72808d" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">GRUPO B · PASAJEROS Y REPUTACIÓN</text>
+<text x="710.0" y="471.0" fill="#72808d" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="start" letter-spacing="0.04em">Despliegue: Azure · Container Apps</text>
+<rect x="730.0" y="330.0" width="170.0" height="52.0" rx="6" fill="#ffffff" stroke="#202b37" stroke-width="1.2"/>
+<text x="815.0" y="351.8" fill="#202b37" font-size="9.5" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">perfiles-y-calificaciones</text>
+<text x="815.0" y="365.4" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">:3001 · Node.js</text>
+<rect x="930.0" y="330.0" width="170.0" height="52.0" rx="6" fill="#ffffff" stroke="#202b37" stroke-width="1.2"/>
+<text x="1015.0" y="351.8" fill="#202b37" font-size="9.5" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">puntaje-y-calificaciones</text>
+<text x="1015.0" y="365.4" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">:3002 · Node.js</text>
+<rect x="730.0" y="408.0" width="370.0" height="44.0" rx="6" fill="#f1f4f7" stroke="#5d6b78" stroke-width="1.2"/>
+<text x="915.0" y="426.5" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">PostgreSQL</text>
+<text x="915.0" y="437.9" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">perfiles · calificaciones</text>
+<line x1="815.0" y1="382.0" x2="815.0" y2="408.0" stroke="#5d6b78" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="825.0" y="387.0" width="49.7" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="825.0" y="396.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="start">persiste</text>
+<line x1="930.0" y1="356.0" x2="900.0" y2="356.0" stroke="#5d6b78" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="890.2" y="337.0" width="49.7" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="915.0" y="346.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">consulta</text>
+<rect x="700.0" y="510.0" width="460.0" height="190.0" rx="8" fill="#f8fafc" stroke="#d7dee6" stroke-width="0.9"/>
+<rect x="708.0" y="515.0" width="112.8" height="13.0" rx="2" fill="#ffffff" stroke="#ffffff" stroke-width="0"/>
+<text x="764.4" y="525.0" fill="#72808d" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.14em">GRUPO C · RESERVAS</text>
+<text x="710.0" y="691.0" fill="#72808d" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="start" letter-spacing="0.04em">Despliegue: Azure · Container Apps</text>
+<rect x="730.0" y="550.0" width="170.0" height="52.0" rx="6" fill="#ffffff" stroke="#202b37" stroke-width="1.2"/>
+<text x="815.0" y="571.8" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">reservas-crud</text>
+<text x="815.0" y="585.4" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">:3003 · Node.js</text>
+<rect x="930.0" y="550.0" width="170.0" height="52.0" rx="6" fill="#ffffff" stroke="#202b37" stroke-width="1.2"/>
+<text x="1015.0" y="571.8" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">reservas-mid</text>
+<text x="1015.0" y="585.4" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">:3004 · Node.js</text>
+<rect x="730.0" y="628.0" width="370.0" height="44.0" rx="6" fill="#f1f4f7" stroke="#5d6b78" stroke-width="1.2"/>
+<text x="915.0" y="646.5" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">PostgreSQL</text>
+<text x="915.0" y="657.9" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">reservas · historial</text>
+<line x1="815.0" y1="602.0" x2="815.0" y2="628.0" stroke="#5d6b78" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="825.0" y="607.0" width="49.7" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="825.0" y="616.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="start">persiste</text>
+<line x1="930.0" y1="576.0" x2="900.0" y2="576.0" stroke="#5d6b78" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="890.2" y="557.0" width="49.7" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="915.0" y="566.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">consulta</text>
+<text x="1290.0" y="96.0" fill="#72808d" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.12em">API DE TERCERO</text>
+<rect x="1210.0" y="110.0" width="160.0" height="52.0" rx="6" fill="#f1f4f7" stroke="#5d6b78" stroke-width="1.2"/>
+<text x="1290.0" y="131.8" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">openrouteservice</text>
+<text x="1290.0" y="145.4" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">Directions · GeoJSON</text>
+<text x="1290.0" y="586.0" fill="#72808d" font-size="7" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle" letter-spacing="0.12em">API DE TERCERO</text>
+<rect x="1210.0" y="600.0" width="160.0" height="52.0" rx="6" fill="#f1f4f7" stroke="#5d6b78" stroke-width="1.2"/>
+<text x="1290.0" y="621.8" fill="#202b37" font-size="11" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">Open-Meteo</text>
+<text x="1290.0" y="635.4" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">clima de la salida</text>
+<path d="M420,320 H670 V136 H730" fill="none" stroke="#5d6b78" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="537.6" y="303.0" width="44.7" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="560.0" y="312.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">rutas:*</text>
+<path d="M420,332 H650 V356 H730" fill="none" stroke="#5d6b78" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="515.2" y="315.0" width="59.6" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="545.0" y="324.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">perfiles:*</text>
+<path d="M420,344 H630 V576 H730" fill="none" stroke="#5d6b78" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="500.2" y="327.0" width="59.6" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="530.0" y="336.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">reservas:*</text>
+<path d="M1100,136 H1130 V356 H1100" fill="none" stroke="#0c7f72" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<circle cx="1130.0" cy="246.0" r="9" fill="#ffffff" stroke="#0c7f72" stroke-width="1.3"/><text x="1130.0" y="249.4" fill="#0c7f72" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">1</text>
+<path d="M1100,344 H1120 V594 H1100" fill="none" stroke="#0c7f72" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<circle cx="1120.0" cy="470.0" r="9" fill="#ffffff" stroke="#0c7f72" stroke-width="1.3"/><text x="1120.0" y="473.4" fill="#0c7f72" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">2</text>
+<path d="M1100,576 H1150 V120 H1100" fill="none" stroke="#0c7f72" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<circle cx="1150.0" cy="300.0" r="9" fill="#ffffff" stroke="#0c7f72" stroke-width="1.3"/><text x="1150.0" y="303.4" fill="#0c7f72" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">3</text>
+<path d="M1100,588 H1175 V370 H1100" fill="none" stroke="#0c7f72" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<circle cx="1175.0" cy="500.0" r="9" fill="#ffffff" stroke="#0c7f72" stroke-width="1.3"/><text x="1175.0" y="503.4" fill="#0c7f72" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">4</text>
+<path d="M1015,110 V90 H1290 V110" fill="none" stroke="#5d6b78" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="1120.2" y="73.0" width="59.6" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="1150.0" y="82.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">Directions</text>
+<path d="M1015,602 V620 H1210" fill="none" stroke="#5d6b78" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<rect x="1092.6" y="603.0" width="34.8" height="14.0" rx="2" fill="#ffffff" fill-opacity="0.94"/><text x="1110.0" y="612.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">clima</text>
+<line x1="40.0" y1="740.0" x2="1360.0" y2="740.0" stroke="#d7dee6" stroke-width="0.8" stroke-linecap="round"/>
+<text x="40.0" y="764.0" fill="#202b37" font-size="12" font-weight="600" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="start">Integraciones entre grupos</text>
+<circle cx="50.0" cy="790.0" r="9" fill="#ffffff" stroke="#0c7f72" stroke-width="1.3"/><text x="50.0" y="793.4" fill="#0c7f72" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">1</text>
+<text x="66.0" y="794.0" fill="#5d6b78" font-size="9" font-weight="400" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="start">MID Rutas → reputación: GET /perfiles/{id}/puntaje</text>
+<circle cx="50.0" cy="816.0" r="9" fill="#ffffff" stroke="#0c7f72" stroke-width="1.3"/><text x="50.0" y="819.4" fill="#0c7f72" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">2</text>
+<text x="66.0" y="820.0" fill="#5d6b78" font-size="9" font-weight="400" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="start">MID Reputación → reservas: GET /reservas?usuarioId</text>
+<circle cx="700.0" cy="790.0" r="9" fill="#ffffff" stroke="#0c7f72" stroke-width="1.3"/><text x="700.0" y="793.4" fill="#0c7f72" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">3</text>
+<text x="716.0" y="794.0" fill="#5d6b78" font-size="9" font-weight="400" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="start">MID Reservas → rutas: GET /rutas/{id} y PATCH /rutas/{id}/cupos</text>
+<circle cx="700.0" cy="816.0" r="9" fill="#ffffff" stroke="#0c7f72" stroke-width="1.3"/><text x="700.0" y="819.4" fill="#0c7f72" font-size="9" font-weight="600" font-family="'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace" text-anchor="middle">4</text>
+<text x="716.0" y="820.0" fill="#5d6b78" font-size="9" font-weight="400" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="start">MID Reservas → reputación: insignia del pasajero</text>
+<line x1="40.0" y1="852.0" x2="1360.0" y2="852.0" stroke="#d7dee6" stroke-width="0.8" stroke-linecap="round"/>
+<line x1="40.0" y1="868.0" x2="74.0" y2="868.0" stroke="#5d6b78" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-gray)"/>
+<text x="82.0" y="872.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="start">petición / enrutamiento</text>
+<line x1="240.0" y1="868.0" x2="274.0" y2="868.0" stroke="#0c7f72" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-teal)"/>
+<text x="282.0" y="872.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="start">integración entre grupos</text>
+<line x1="470.0" y1="868.0" x2="504.0" y2="868.0" stroke="#5d6b78" stroke-width="1.6" stroke-linecap="round" marker-end="url(#arrow-gray)" stroke-dasharray="5,4"/>
+<text x="512.0" y="872.0" fill="#5d6b78" font-size="8" font-weight="400" font-family="Geist, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="start">validación de token</text>
+</svg>
