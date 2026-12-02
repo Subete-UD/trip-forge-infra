@@ -20,7 +20,13 @@
               }
             ],
             "url": {
-              "raw": "{{GATEWAY_URL}}/token"
+              "raw": "{{GATEWAY_URL}}/token",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "token"
+              ]
             },
             "body": {
               "mode": "urlencoded",
@@ -66,7 +72,13 @@
               }
             ],
             "url": {
-              "raw": "{{GATEWAY_URL}}/token"
+              "raw": "{{GATEWAY_URL}}/token",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "token"
+              ]
             },
             "body": {
               "mode": "urlencoded",
@@ -112,7 +124,13 @@
               }
             ],
             "url": {
-              "raw": "{{GATEWAY_URL}}/token"
+              "raw": "{{GATEWAY_URL}}/token",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "token"
+              ]
             },
             "body": {
               "mode": "urlencoded",
@@ -158,7 +176,13 @@
               }
             ],
             "url": {
-              "raw": "{{GATEWAY_URL}}/token"
+              "raw": "{{GATEWAY_URL}}/token",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "token"
+              ]
             },
             "body": {
               "mode": "urlencoded",
@@ -202,7 +226,19 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-crud/main/README.md"
+              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-crud/main/README.md",
+              "protocol": "https",
+              "host": [
+                "raw",
+                "githubusercontent",
+                "com"
+              ],
+              "path": [
+                "Subete-UD",
+                "trip-forge-crud",
+                "main",
+                "README.md"
+              ]
             }
           },
           "event": [
@@ -225,7 +261,20 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-crud/main/api/rutas-crud.openapi.yaml"
+              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-crud/main/api/rutas-crud.openapi.yaml",
+              "protocol": "https",
+              "host": [
+                "raw",
+                "githubusercontent",
+                "com"
+              ],
+              "path": [
+                "Subete-UD",
+                "trip-forge-crud",
+                "main",
+                "api",
+                "rutas-crud.openapi.yaml"
+              ]
             }
           },
           "event": [
@@ -249,7 +298,19 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-mid/main/README.md"
+              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-mid/main/README.md",
+              "protocol": "https",
+              "host": [
+                "raw",
+                "githubusercontent",
+                "com"
+              ],
+              "path": [
+                "Subete-UD",
+                "trip-forge-mid",
+                "main",
+                "README.md"
+              ]
             }
           },
           "event": [
@@ -272,7 +333,20 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-mid/main/api/rutas-mid.openapi.yaml"
+              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-mid/main/api/rutas-mid.openapi.yaml",
+              "protocol": "https",
+              "host": [
+                "raw",
+                "githubusercontent",
+                "com"
+              ],
+              "path": [
+                "Subete-UD",
+                "trip-forge-mid",
+                "main",
+                "api",
+                "rutas-mid.openapi.yaml"
+              ]
             }
           },
           "event": [
@@ -296,7 +370,20 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-infra/main/docs/arquitectura-subete.drawio"
+              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-infra/main/docs/arquitectura-subete.drawio",
+              "protocol": "https",
+              "host": [
+                "raw",
+                "githubusercontent",
+                "com"
+              ],
+              "path": [
+                "Subete-UD",
+                "trip-forge-infra",
+                "main",
+                "docs",
+                "arquitectura-subete.drawio"
+              ]
             }
           },
           "event": [
@@ -324,7 +411,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{GATEWAY_URL}}/__health"
+              "raw": "{{GATEWAY_URL}}/__health",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "__health"
+              ]
             }
           },
           "event": [
@@ -345,7 +438,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{GATEWAY_URL}}/rutas-crud/health"
+              "raw": "{{GATEWAY_URL}}/rutas-crud/health",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "rutas-crud",
+                "health"
+              ]
             }
           },
           "event": [
@@ -366,7 +466,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{GATEWAY_URL}}/rutas-mid/health"
+              "raw": "{{GATEWAY_URL}}/rutas-mid/health",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "rutas-mid",
+                "health"
+              ]
             }
           },
           "event": [
@@ -392,7 +499,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{GATEWAY_URL}}/rutas"
+              "raw": "{{GATEWAY_URL}}/rutas",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "rutas"
+              ]
             }
           },
           "event": [
@@ -422,7 +535,16 @@
               }
             ],
             "url": {
-              "raw": "{{GATEWAY_URL}}/rutas-crud/rutas/ruta-0001/cupos"
+              "raw": "{{GATEWAY_URL}}/rutas-crud/rutas/ruta-0001/cupos",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "rutas-crud",
+                "rutas",
+                "ruta-0001",
+                "cupos"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -453,6 +575,14 @@
             ],
             "url": {
               "raw": "{{GATEWAY_URL}}/rutas-mid/rutas/compatibles?origenLat={{ORIGEN_LAT}}&origenLng={{ORIGEN_LNG}}&destinoLat={{DESTINO_LAT}}&destinoLng={{DESTINO_LNG}}&desde={{DESDE}}&hasta={{HASTA}}",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "rutas-mid",
+                "rutas",
+                "compatibles"
+              ],
               "query": [
                 {
                   "key": "origenLat",
@@ -520,7 +650,15 @@
               }
             ],
             "url": {
-              "raw": "{{GATEWAY_URL}}/rutas-crud/rutas/{{RUTA_PASO8}}"
+              "raw": "{{GATEWAY_URL}}/rutas-crud/rutas/{{RUTA_PASO8}}",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "rutas-crud",
+                "rutas",
+                "{{RUTA_PASO8}}"
+              ]
             },
             "description": "Cambia temporalmente los cupos de RUTA_PASO8 y los restaura al terminar. Equivale a e2e/reservas-paralelas.sh de subete-infra."
           },
@@ -576,6 +714,14 @@
             ],
             "url": {
               "raw": "{{GATEWAY_URL}}/rutas-mid/rutas/compatibles?origenLat={{ORIGEN_LAT}}&origenLng={{ORIGEN_LNG}}&destinoLat={{DESTINO_LAT}}&destinoLng={{DESTINO_LNG}}&desde={{DESDE}}&hasta={{HASTA}}",
+              "host": [
+                "{{GATEWAY_URL}}"
+              ],
+              "path": [
+                "rutas-mid",
+                "rutas",
+                "compatibles"
+              ],
               "query": [
                 {
                   "key": "origenLat",
