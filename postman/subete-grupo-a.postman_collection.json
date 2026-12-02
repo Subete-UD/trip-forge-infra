@@ -1,0 +1,656 @@
+{
+  "info": {
+    "_postman_id": "b338c848-dd8f-5305-b9c1-d77aef03b29d",
+    "name": "Subete - Grupo A (Rutas y conductores)",
+    "description": "Pruebas del grupo A a traves del gateway. Importa tambien el entorno (copia de subete-grupo-a.postman_environment.template.json con los secretos). Los secretos nunca van en este archivo ni en el repositorio.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Tokens (correr primero)",
+      "item": [
+        {
+          "name": "Token rutas-mid (rutas:leer, perfiles:leer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/token"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "rutas-mid"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{RUTAS_MID_SECRET}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 con access_token', () => { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test('trae token Bearer y alcances', () => { pm.expect(j.access_token).to.be.a('string'); pm.expect(j.token_type).to.eql('Bearer'); });",
+                  "pm.environment.set('TOKEN_RUTAS_MID', j.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token reservas-mid (incluye rutas:escribir)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/token"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "reservas-mid"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{RESERVAS_MID_SECRET}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 con access_token', () => { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test('trae token Bearer y alcances', () => { pm.expect(j.access_token).to.be.a('string'); pm.expect(j.token_type).to.eql('Bearer'); });",
+                  "pm.environment.set('TOKEN_RESERVAS_MID', j.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token usr (todos los alcances)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/token"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "usr"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{USR_SECRET}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 con access_token', () => { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json();",
+                  "pm.test('trae token Bearer y alcances', () => { pm.expect(j.access_token).to.be.a('string'); pm.expect(j.token_type).to.eql('Bearer'); });",
+                  "pm.environment.set('TOKEN_USR', j.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Credenciales incorrectas: 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/token"
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "sin-cliente"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "incorrecto"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 invalid_client', () => { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Documentacion en los repos del grupo A",
+      "description": "Comprueba que el contrato OpenAPI y el README de cada servicio del grupo A se pueden leer desde GitHub (repos publicos de Subete-UD). No necesita token.",
+      "item": [
+        {
+          "name": "trip-forge-crud: README",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-crud/main/README.md"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200: el archivo existe en main', () => { pm.response.to.have.status(200); });",
+                  "const body = pm.response.text();",
+                  "pm.test('contiene rutas', () => pm.expect(body).to.include(\"rutas\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "trip-forge-crud: contrato OpenAPI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-crud/main/api/rutas-crud.openapi.yaml"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200: el archivo existe en main', () => { pm.response.to.have.status(200); });",
+                  "const body = pm.response.text();",
+                  "pm.test('contiene openapi:', () => pm.expect(body).to.include(\"openapi:\"));",
+                  "pm.test('contiene /rutas/{id}/cupos', () => pm.expect(body).to.include(\"/rutas/{id}/cupos\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "trip-forge-mid: README",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-mid/main/README.md"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200: el archivo existe en main', () => { pm.response.to.have.status(200); });",
+                  "const body = pm.response.text();",
+                  "pm.test('contiene compatibles', () => pm.expect(body).to.include(\"compatibles\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "trip-forge-mid: contrato OpenAPI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-mid/main/api/rutas-mid.openapi.yaml"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200: el archivo existe en main', () => { pm.response.to.have.status(200); });",
+                  "const body = pm.response.text();",
+                  "pm.test('contiene openapi:', () => pm.expect(body).to.include(\"openapi:\"));",
+                  "pm.test('contiene /rutas/compatibles', () => pm.expect(body).to.include(\"/rutas/compatibles\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "trip-forge-infra: diagrama de arquitectura (existe tras fusionar el PR)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://raw.githubusercontent.com/Subete-UD/trip-forge-infra/main/docs/arquitectura-subete.drawio"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200: el archivo existe en main', () => { pm.response.to.have.status(200); });",
+                  "const body = pm.response.text();",
+                  "pm.test('contiene mxfile', () => pm.expect(body).to.include(\"mxfile\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Salud a traves del gateway",
+      "item": [
+        {
+          "name": "Gateway: /__health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/__health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 ok', () => { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "rutas-crud: /rutas-crud/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/rutas-crud/health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 ok', () => { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "rutas-mid: /rutas-mid/health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/rutas-mid/health"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 ok', () => { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Demostracion (pasos del grupo A)",
+      "item": [
+        {
+          "name": "Paso 1: sin token -> 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/rutas"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 sin token', () => { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 2: token del MID de Rutas, PATCH cupos -> 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_RUTAS_MID}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/rutas-crud/rutas/ruta-0001/cupos"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"delta\": -1}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 sin alcance rutas:escribir', () => { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 3: GET /rutas/compatibles -> 200 ordenado, sin en_observacion",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_RUTAS_MID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/rutas-mid/rutas/compatibles?origenLat={{ORIGEN_LAT}}&origenLng={{ORIGEN_LNG}}&destinoLat={{DESTINO_LAT}}&destinoLng={{DESTINO_LNG}}&desde={{DESDE}}&hasta={{HASTA}}",
+              "query": [
+                {
+                  "key": "origenLat",
+                  "value": "{{ORIGEN_LAT}}"
+                },
+                {
+                  "key": "origenLng",
+                  "value": "{{ORIGEN_LNG}}"
+                },
+                {
+                  "key": "destinoLat",
+                  "value": "{{DESTINO_LAT}}"
+                },
+                {
+                  "key": "destinoLng",
+                  "value": "{{DESTINO_LNG}}"
+                },
+                {
+                  "key": "desde",
+                  "value": "{{DESDE}}"
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{HASTA}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(); const dia = 86400000;",
+                  "pm.collectionVariables.set('DESDE', new Date(d - dia).toISOString().replace(/\\.\\d+Z$/, 'Z'));",
+                  "pm.collectionVariables.set('HASTA', new Date(+d + 30 * dia).toISOString().replace(/\\.\\d+Z$/, 'Z'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => { pm.response.to.have.status(200); });",
+                  "const items = pm.response.json().items || [];",
+                  "pm.test('hay al menos una ruta', () => pm.expect(items.length).to.be.above(0));",
+                  "const p = items.map(i => i.puntaje);",
+                  "pm.test('ordenadas de menor a mayor puntaje', () => pm.expect(p).to.eql([...p].sort((x, y) => x - y)));",
+                  "pm.test('ningun conductor en_observacion', () => pm.expect(items.filter(i => i.insignia === 'en_observacion')).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 8: dos reservas a la vez por el ultimo cupo -> un 200 y un 409",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_RESERVAS_MID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/rutas-crud/rutas/{{RUTA_PASO8}}"
+            },
+            "description": "Cambia temporalmente los cupos de RUTA_PASO8 y los restaura al terminar. Equivale a e2e/reservas-paralelas.sh de subete-infra."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "// Paso 8: deja la ruta con 1 cupo y la pide dos veces a la vez. Cambia datos de la ruta (la deja como estaba).",
+                  "const base = pm.environment.get('GATEWAY_URL') + '/rutas-crud/rutas/' + pm.collectionVariables.get('RUTA_PASO8');",
+                  "const h = { 'Authorization': 'Bearer ' + pm.environment.get('TOKEN_RESERVAS_MID'), 'Content-Type': 'application/json' };",
+                  "const call = (method, url, body) => new Promise((ok) => pm.sendRequest(",
+                  "  { url, method, header: h, body: body ? { mode: 'raw', raw: JSON.stringify(body) } : undefined },",
+                  "  (err, res) => ok({ err, code: res ? res.code : 0, json: res ? (() => { try { return res.json(); } catch (e) { return {}; } })() : {} })));",
+                  "(async () => {",
+                  "  const actual = (await call('GET', base)).json.cuposDisponibles;",
+                  "  pm.collectionVariables.set('CUPOS_ORIGINALES', String(actual));",
+                  "  if (actual !== 1) { await call('PATCH', base + '/cupos', { delta: 1 - actual }); }",
+                  "  const [a, b] = await Promise.all([call('PATCH', base + '/cupos', { delta: -1 }), call('PATCH', base + '/cupos', { delta: -1 })]);",
+                  "  pm.collectionVariables.set('PASO8_RESULTADO', [a.code, b.code].sort().join(','));",
+                  "  pm.collectionVariables.set('PASO8_CODIGO_PERDEDORA', (a.code === 409 ? a : b).json.codigo || '');",
+                  "  const restaurar = actual - 0;  // el ultimo cupo quedo en 0; se devuelve al valor original",
+                  "  await call('PATCH', base + '/cupos', { delta: restaurar });",
+                  "})();",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// El trabajo ocurre en el pre-request; aqui se leen los resultados que dejo.",
+                  "pm.test('una responde 200 y la otra 409', () => pm.expect(pm.collectionVariables.get('PASO8_RESULTADO')).to.eql('200,409'));",
+                  "pm.test('la perdedora trae sin_cupos', () => pm.expect(pm.collectionVariables.get('PASO8_CODIGO_PERDEDORA')).to.eql('sin_cupos'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Paso 13: con Reputacion apagada, repetir el paso 3 -> 503 (manual)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_RUTAS_MID}}"
+              }
+            ],
+            "url": {
+              "raw": "{{GATEWAY_URL}}/rutas-mid/rutas/compatibles?origenLat={{ORIGEN_LAT}}&origenLng={{ORIGEN_LNG}}&destinoLat={{DESTINO_LAT}}&destinoLng={{DESTINO_LNG}}&desde={{DESDE}}&hasta={{HASTA}}",
+              "query": [
+                {
+                  "key": "origenLat",
+                  "value": "{{ORIGEN_LAT}}"
+                },
+                {
+                  "key": "origenLng",
+                  "value": "{{ORIGEN_LNG}}"
+                },
+                {
+                  "key": "destinoLat",
+                  "value": "{{DESTINO_LAT}}"
+                },
+                {
+                  "key": "destinoLng",
+                  "value": "{{DESTINO_LNG}}"
+                },
+                {
+                  "key": "desde",
+                  "value": "{{DESDE}}"
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{HASTA}}"
+                }
+              ]
+            },
+            "description": "Pedir al grupo B que apague Reputacion antes de enviarla. Con Reputacion encendida esta prueba falla (esperado)."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(); const dia = 86400000;",
+                  "pm.collectionVariables.set('DESDE', new Date(d - dia).toISOString().replace(/\\.\\d+Z$/, 'Z'));",
+                  "pm.collectionVariables.set('HASTA', new Date(+d + 30 * dia).toISOString().replace(/\\.\\d+Z$/, 'Z'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('503 dependencia_no_disponible (solo si Reputacion esta apagada)', () => { pm.response.to.have.status(503); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "ORIGEN_LAT",
+      "value": "4.6486"
+    },
+    {
+      "key": "ORIGEN_LNG",
+      "value": "-74.0645"
+    },
+    {
+      "key": "DESTINO_LAT",
+      "value": "4.7012"
+    },
+    {
+      "key": "DESTINO_LNG",
+      "value": "-74.0415"
+    },
+    {
+      "key": "RUTA_PASO8",
+      "value": "ruta-0004"
+    }
+  ]
+}

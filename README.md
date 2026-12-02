@@ -13,6 +13,16 @@ Infraestructura local de Súbete. El clúster integra Rutas y conductores (A), P
 
 > **Estado:** en construcción. El avance está en el [tablero](https://github.com/orgs/Subete-UD/projects/2).
 
+## Arquitectura del clúster
+
+![Arquitectura del clúster Súbete: gateway y grupos B y C en Azure, grupo A en AWS](docs/arquitectura-subete.png)
+
+Editable en [draw.io](docs/arquitectura-subete.drawio). Los grupos B y C y el gateway corren en Azure Container Apps; el grupo A en AWS (ECS Express Mode). Detalle de cada servicio: `docs/infraestructura.md` en [trip-forge-crud](https://github.com/Subete-UD/trip-forge-crud) y [trip-forge-mid](https://github.com/Subete-UD/trip-forge-mid).
+
+## Pruebas con Postman
+
+Importa `postman/subete-grupo-a.postman_collection.json` y la plantilla de entorno `postman/subete-grupo-a.postman_environment.template.json`. Completa `GATEWAY_URL` y los secretos de los clientes en tu copia local del entorno; **no subas esa copia** (el `.gitignore` ya la excluye). Corre primero la carpeta "0. Tokens".
+
 ## Arquitectura del grupo A
 
 ![Entorno local del grupo A levantado con compose](docs/arquitectura.svg)

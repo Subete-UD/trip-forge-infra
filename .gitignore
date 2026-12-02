@@ -2,3 +2,5 @@
 .env.cluster
 .env.deploy*
 !.env.deploy.example
+*.postman_environment.json
+!*.postman_environment.template.json
